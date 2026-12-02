@@ -3,6 +3,16 @@
 }
 
 :80 {
+	log {
+		output file /var/log/caddy/access.log {
+			mode 644
+			roll_at 00:00
+			roll_size 50MiB
+			roll_keep 730
+			roll_keep_for 0
+		}
+		format json
+	}
 	request_body {
 		max_size 4096MB
 	}
@@ -15,7 +25,7 @@
 
 		X-Content-Type-Options "nosniff"
 		X-XSS-Protection "1; mode=block"
-		Referrer-Policy "no-referrer"
+		Referrer-Policy "strict-origin-when-cross-origin"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 		# Remove server information

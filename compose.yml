@@ -7,6 +7,7 @@ services:
       - "./Repo:/srv/repo:ro"
       - "./Viewer:/srv/viewer:ro"
       - "./maintenance:/srv/maintenance:ro"
+      - "caddy_logs:/var/log/caddy"
     ports:
       - "127.0.0.1:8080:80"
     environment:
@@ -55,6 +56,7 @@ services:
       - "./server-config.json:/kompakkt/Server/src/config.json:ro"
       - "/proc:/host/proc:ro"
       - "/sys:/host/sys:ro"
+      - "caddy_logs:/kompakkt/Server/src/caddy_logs:ro"
     depends_on:
       - mongo
       - redis
@@ -120,3 +122,4 @@ volumes:
       o: bind
   mongodb_data: null
   redis_data: null
+  caddy_logs: null
