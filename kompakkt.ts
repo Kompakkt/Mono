@@ -182,6 +182,21 @@ const logs = async (services: string[]) => {
   await $`UID=$(id -u) GID=$(id -g) docker compose logs ${services} -f --no-log-prefix`;
 };
 
+const maintenance = async (mode: string): Promise<void> => {
+  if (mode === "on") {
+    await Bun.write("maintenance/enabled", `${new Date().toISOString()}\n`);
+    console.log(
+      "Maintenance mode ENABLED: Caddy serves the maintenance page with 503 for all requests. Remove maintenance/enabled (or run 'kompakkt maintenance off') to restore normal operation.",
+    );
+  } else if (mode === "off") {
+    await rm("maintenance/enabled", { force: true });
+    console.log("Maintenance mode DISABLED: normal operation restored.");
+  } else {
+    console.error(`Usage: kompakkt maintenance on|off (got: '${mode}')`);
+    process.exit(1);
+  }
+};
+
 const printUsage = () => {
   console.log(
     `
@@ -198,6 +213,7 @@ Commands:
 - compose             Pass arguments to docker compose
 - clean               Stop deployment and remove cloned repositories and volumes
 - logs [services]     Follow logs of specified services (default: all services)
+- maintenance on|off  Toggle the static maintenance page served by Caddy (503 for all requests)
 `
       .trim()
       .split("\n")
@@ -255,6 +271,9 @@ if (positionalArgs.length === 0) {
     case "logs":
       const services = positionalArgs;
       await logs(services.slice(1));
+      break;
+    case "maintenance":
+      await maintenance(positionalArgs[1] ?? "");
       break;
     default:
       console.error(`Unknown command: ${firstArg}`);

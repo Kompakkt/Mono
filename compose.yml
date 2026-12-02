@@ -6,6 +6,7 @@ services:
       - "./Caddyfile:/etc/caddy/Caddyfile"
       - "./Repo:/srv/repo:ro"
       - "./Viewer:/srv/viewer:ro"
+      - "./maintenance:/srv/maintenance:ro"
     ports:
       - "127.0.0.1:8080:80"
     environment:

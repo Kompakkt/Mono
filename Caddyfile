@@ -29,34 +29,59 @@
 		}
 	}
 
-	# Viewer at /viewer
-	handle /viewer/* {
-		# reverse_proxy viewer:4200
-		uri strip_prefix /viewer
-		root * /srv/viewer/dist/viewer/browser
-		try_files {path} {path}/ /index.html
-		file_server {
-			disable_canonical_uris
+	# Maintenance mode: active for as long as the file maintenance/enabled
+	# exists on the host. Evaluated per request, so no reload is needed.
+	# NOTE: the file matcher always joins its try_files with a root, and
+	# defaults to Caddy's working directory, so it needs its own explicit root.
+	@maintenance {
+		file {
+			root /srv/maintenance
+			try_files enabled
 		}
 	}
-
-	# Server at /server
-	handle /server/* {
-		#uri strip_prefix /server
-		reverse_proxy server:3030
+	handle_errors 503 {
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		# Serve real files (e.g. the logo) and fall back to the maintenance page
+		try_files {path} /index.html
+		root * /srv/maintenance
+		file_server
 	}
 
-	#handle /swagger/* {
-	#reverse_proxy server:3030
-	#}
+	route {
+		# Maintenance page with 503 status for every request
+		handle @maintenance {
+			error 503
+		}
 
-	# Repo at root (/)
-	handle /* {
-		# reverse_proxy repo:4200
-		root * /srv/repo/dist/repo/browser
-		try_files {path} {path}/ /index.html
-		file_server {
-			disable_canonical_uris
+		# Viewer at /viewer
+		handle /viewer/* {
+			# reverse_proxy viewer:4200
+			uri strip_prefix /viewer
+			root * /srv/viewer/dist/viewer/browser
+			try_files {path} {path}/ /index.html
+			file_server {
+				disable_canonical_uris
+			}
+		}
+
+		# Server at /server
+		handle /server/* {
+			#uri strip_prefix /server
+			reverse_proxy server:3030
+		}
+
+		#handle /swagger/* {
+		#reverse_proxy server:3030
+		#}
+
+		# Repo at root (/)
+		handle /* {
+			# reverse_proxy repo:4200
+			root * /srv/repo/dist/repo/browser
+			try_files {path} {path}/ /index.html
+			file_server {
+				disable_canonical_uris
+			}
 		}
 	}
 }
