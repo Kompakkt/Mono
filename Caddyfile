@@ -13,6 +13,13 @@
 		}
 		format json
 	}
+
+	# Only log page views: requests whose Accept header indicates an HTML navigation
+	@not_pageview {
+		not header Accept *html*
+	}
+	log_skip @not_pageview
+
 	request_body {
 		max_size 4096MB
 	}
