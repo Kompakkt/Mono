@@ -1,0 +1,29 @@
+config_version: 1
+
+users:
+  admin:
+    password: "admin-dev-password"
+    description: "Administrator for the test IdP"
+    email: "admin@idp.test"
+    roles:
+      - "ADMIN"
+    groups:
+      - "ADMINISTRATORS"
+
+  person:
+    password: "person-dev-password"
+    description: "Plain user for OIDC login tests"
+    email: "person@idp.test"
+    roles:
+      - "USER"
+
+  saml-person:
+    password: "saml-dev-password"
+    description: "Shaped for the sso-nfdi4culture SAML plugin"
+    email: "saml-person@idp.test"
+    roles:
+      - "USER"
+    uid: "saml-person"
+    givenName: "Sam"
+    sn: "Ple"
+    cn: "Sam Ple"

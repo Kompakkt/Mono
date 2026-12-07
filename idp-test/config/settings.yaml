@@ -1,0 +1,21 @@
+config_version: 1
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+oauth:
+  issuer: "http://idp-kompakkt.test:8000"
+  audience: "kompakkt-server"
+  clients:
+    - client_id: "kompakktDevServer"
+      client_secret: "kompakktDevSecret"
+      description: "Kompakkt Server local development client"
+      redirect_uris:
+        - "http://localhost:8080/server/oidc/callback"
+
+saml:
+  sign_responses: true
+
+login:
+  mode: persona

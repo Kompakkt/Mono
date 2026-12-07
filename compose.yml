@@ -45,6 +45,29 @@ services:
     environment:
       - PREVIEW_GEN_PORT=14841
 
+  # Test identity provider (real OAuth2/OIDC + SAML 2.0 for local testing,
+  # never for production). Runs under the "testing" profile; start it with
+  # ./kompakkt.ts compose up -d idp-kompakkt.test
+  #
+  # The issuer host must be resolvable by both the host browser and the server
+  # container. A *.localhost name does not work for the server side: Bun maps
+  # *.localhost to the container's own loopback without asking Docker DNS.
+  # idp-kompakkt.test resolves via Docker DNS inside the network; add it to
+  # the host's /etc/hosts once so the browser can reach it too:
+  #   127.0.0.1 idp-kompakkt.test
+  idp-kompakkt.test:
+    image: "ghcr.io/cdelmonte-zg/nanoidp:v3.5.0"
+    profiles:
+      - "testing"
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "[::1]:8000:8000"
+    environment:
+      - NANOIDP_CONFIG_DIR=/app/config
+    volumes:
+      - "./idp-test/config:/app/config:ro"
+      - "nanoidp_keys:/app/keys"
+
   # Kompakkt services
   server:
     env_file: .env
@@ -54,6 +77,7 @@ services:
       - "./Server:/kompakkt/Server"
       - "uploads:/kompakkt/Server/src/uploads"
       - "./server-config.json:/kompakkt/Server/src/config.json:ro"
+      - "./idp-test:/kompakkt/idp-test:ro"
       - "/proc:/host/proc:ro"
       - "/sys:/host/sys:ro"
       - "caddy_logs:/kompakkt/Server/src/caddy_logs:ro"
@@ -123,3 +147,4 @@ volumes:
   mongodb_data: null
   redis_data: null
   caddy_logs: null
+  nanoidp_keys: null
